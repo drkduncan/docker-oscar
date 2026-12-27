@@ -4,8 +4,8 @@ ARG TARGETPLATFORM
 ARG TARGETARCH
 ARG TARGETVARIANT
 
-ARG OSCAR_VERSION=2.1.0
-ARG OSCAR_FOLDER=2.1
+ARG OSCAR_VERSION=2.2.0
+ARG OSCAR_FOLDER=2.2.0
 
 RUN printf '%s' "Building for TARGETPLATFORM=${TARGETPLATFORM}" \
     && printf '%s' ", TARGETARCH=${TARGETARCH}" \
@@ -15,7 +15,7 @@ RUN apt-get update -y && \
     apt-get install -y --no-install-recommends wget cron
 
 RUN if [ "${TARGETARCH}" = "arm64" ]; then \
-        wget -nv -O /tmp/oscar.deb https://www.sleepfiles.com/OSCAR/${OSCAR_FOLDER}/oscar20_${OSCAR_VERSION}-RasPiOS-13_arm64-Qt6.deb; \
+        wget -nv -O /tmp/oscar.deb https://www.sleepfiles.com/OSCAR/${OSCAR_FOLDER}/oscar20_${OSCAR_VERSION}-Debian12_arm64-Qt6.deb; \
     else \ 
         wget -nv -O /tmp/oscar.deb https://www.sleepfiles.com/OSCAR/${OSCAR_FOLDER}/oscar20_${OSCAR_VERSION}-Debian12_amd64-Qt6.deb; \
     fi
