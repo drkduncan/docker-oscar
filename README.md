@@ -24,10 +24,18 @@ docker run \
     --name oscar \
     -v=${pwd}/oscar-data:/config/Documents/OSCAR20_Data \
     -v=${pwd}/SDCARD:/config/SDCARD \
-    --publish=3000:3000 \
+    --publish=3001:3001 \
+    --shm-size=1gb \
      ghcr.io/drkduncan/docker-oscar
   
 ```
+Then open **https://localhost:3001** and accept the self-signed certificate.
+
+The image runs on the linuxserver.io [Selkies](https://github.com/linuxserver/docker-baseimage-selkies) base (Debian 13).
+Selkies serves the desktop over HTTPS on port 3001, and the browser needs HTTPS for the stream to work.
+Plain HTTP on port 3000 is still served, but is only meant to sit behind a reverse proxy that adds HTTPS.
+Set `PASSWORD` (and optionally `CUSTOM_USER`, default `abc`) to require a login.
+All other Selkies settings are in the [Selkies configuration reference](https://docs.linuxserver.io/selkies/user-guide/configuration/).
 To stop the container simply run:
 ```
 $ docker stop oscar
@@ -45,6 +53,11 @@ To migrate, mount your existing 1.x data read-only next to the new folder for th
     -v=${pwd}/oscar-data:/config/Documents/OSCAR20_Data \
 ```
 
+## Upgrading from the KasmVNC image
+Earlier versions of this image used the KasmVNC base on port 3000. Your `/config` folder carries over as is:
+- Publish port 3001 instead of 3000 and browse to `https://<host>:3001`.
+- Startup and menu files left over from OSCAR 1.x that still run `OSCAR` are switched to `OSCAR20` automatically when the container starts.
+
 ## Docker Compose
 If you don't want to type out these long **Docker** commands, you could
 optionally use [docker-compose](https://docs.docker.com/compose/) to set up your
@@ -57,8 +70,9 @@ services:
     image: ghcr.io/drkduncan/docker-oscar:latest
     container_name: oscar
     restart: unless-stopped
+    shm_size: "1gb"
     ports:
-      - 3000:3000
+      - 3001:3001
     volumes:
       - ./oscar-data:/config/Documents/OSCAR20_Data:rw
       - ./SDCARD:/config/SDCARD:rw
@@ -116,8 +130,9 @@ services:
     image: ghcr.io/drkduncan/docker-oscar:latest
     container_name: oscar
     restart: unless-stopped
+    shm_size: "1gb"
     ports:
-      - 3000:3000
+      - 3001:3001
     volumes:
       - ./oscar-data:/config/Documents/OSCAR20_Data:rw
       - ./SDCARD:/config/SDCARD:rw

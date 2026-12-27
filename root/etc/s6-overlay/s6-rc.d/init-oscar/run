@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/with-contenv bash
 
 # default file copies first run
 if [[ ! -d /config/Documents/OSCAR20_Data ]]; then
@@ -10,3 +10,20 @@ if [[ ! -d /config/SDCARD ]]; then
   mkdir -p /config/SDCARD
   chown -R abc:abc /config/SDCARD
 fi
+
+# configs from OSCAR 1.x still start the old OSCAR binary, which 2.x renamed to OSCAR20
+# rewrite in place so the file keeps the owner and mode the base image gave it
+migrate() {
+  local file="$1" pattern="$2" replacement="$3" updated
+  [[ -f "${file}" ]] || return 0
+  grep -qE "${pattern}" "${file}" || return 0
+  echo "[init-oscar] Updating ${file} to start OSCAR20"
+  updated="$(sed -E "s#${pattern}#${replacement}#" "${file}")"
+  printf '%s\n' "${updated}" > "${file}"
+}
+for conf_dir in /config/.config/openbox /config/.config/labwc; do
+  migrate "${conf_dir}/autostart" '^([[:space:]]*)(/usr/bin/)?OSCAR([[:space:]]*)$' '\1\2OSCAR20\3'
+  for menu in "${conf_dir}/menu.xml" "${conf_dir}/menu.xml.bak"; do
+    migrate "${menu}" '>(/usr/bin/)?OSCAR<' '>\1OSCAR20<'
+  done
+done
